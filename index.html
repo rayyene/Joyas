@@ -1,0 +1,1501 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Joyas - Bijouterie de Luxe</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+    
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+    
+    <!-- EmailJS SDK -->
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Lato', sans-serif;
+            background: linear-gradient(135deg, #FAF7F0 0%, #F5F0E8 100%);
+            color: #2A2522;
+        }
+
+        /* Navigation */
+        nav {
+            background: linear-gradient(180deg, #FFFFFF 0%, #FEFDFB 100%);
+            padding: 25px 0;
+            box-shadow: 0 4px 20px rgba(201, 169, 97, 0.15);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 1px solid rgba(201, 169, 97, 0.2);
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 32px;
+            background: linear-gradient(135deg, #C9A961 0%, #B8941E 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 700;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 40px;
+            list-style: none;
+            align-items: center;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #4A4340;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 500;
+            transition: color 0.3s ease;
+            position: relative;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(135deg, #C9A961 0%, #B8941E 100%);
+            transition: width 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            color: #C9A961;
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        .cart-btn {
+            background: linear-gradient(135deg, #C9A961 0%, #B8941E 100%);
+            color: white;
+            padding: 12px 28px;
+            border: none;
+            cursor: pointer;
+            font-size: 13px;
+            border-radius: 6px;
+            position: relative;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(201, 169, 97, 0.3);
+        }
+
+        .cart-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(201, 169, 97, 0.4);
+        }
+
+        .cart-count {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: linear-gradient(135deg, #E63946 0%, #C1121F 100%);
+            color: white;
+            border-radius: 50%;
+            width: 22px;
+            height: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: 700;
+            box-shadow: 0 2px 8px rgba(230, 57, 70, 0.4);
+        }
+
+        /* Hero */
+        .hero {
+            background: linear-gradient(165deg, #FFF8E7 0%, #F4E4C1 50%, #E8DCC4 100%);
+            padding: 120px 40px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(201, 169, 97, 0.1) 0%, transparent 70%);
+            top: -200px;
+            right: -200px;
+            animation: float 20s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translate(0, 0);
+            }
+            50% {
+                transform: translate(-30px, 30px);
+            }
+        }
+
+        .hero h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 72px;
+            background: linear-gradient(135deg, #C9A961 0%, #8B7355 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 20px;
+            letter-spacing: 8px;
+            font-weight: 400;
+            font-style: italic;
+        }
+
+        .hero p {
+            font-size: 20px;
+            color: #4A4340;
+            letter-spacing: 3px;
+            font-weight: 300;
+        }
+
+        /* Products */
+        .products-section {
+            max-width: 1400px;
+            margin: 80px auto;
+            padding: 0 40px;
+        }
+
+        .section-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 48px;
+            text-align: center;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #C9A961 0%, #8B7355 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 400;
+            letter-spacing: 4px;
+            font-style: italic;
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 40px;
+            margin-top: 60px;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 8px 30px rgba(201, 169, 97, 0.15);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            position: relative;
+        }
+
+        .product-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(201, 169, 97, 0.05) 0%, transparent 100%);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            pointer-events: none;
+        }
+
+        .product-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 50px rgba(201, 169, 97, 0.25);
+        }
+
+        .product-card:hover::before {
+            opacity: 1;
+        }
+
+        .product-image {
+            width: 100%;
+            height: 380px;
+            object-fit: cover;
+            transition: transform 0.4s ease;
+        }
+
+        .product-card:hover .product-image {
+            transform: scale(1.05);
+        }
+
+        .product-info {
+            padding: 30px;
+            background: white;
+        }
+
+        .product-name {
+            font-family: 'Playfair Display', serif;
+            font-size: 26px;
+            margin-bottom: 12px;
+            color: #2A2522;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+
+        .product-description {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 20px;
+            line-height: 1.8;
+        }
+
+        .product-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 20px;
+            border-top: 1px solid rgba(201, 169, 97, 0.2);
+        }
+
+        .product-price {
+            font-family: 'Playfair Display', serif;
+            font-size: 28px;
+            background: linear-gradient(135deg, #C9A961 0%, #B8941E 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 700;
+        }
+
+        .btn-add {
+            background: linear-gradient(135deg, #2A2522 0%, #4A4340 100%);
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            cursor: pointer;
+            border-radius: 6px;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-add:hover {
+            background: linear-gradient(135deg, #C9A961 0%, #B8941E 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(201, 169, 97, 0.4);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(42, 37, 34, 0.85);
+            backdrop-filter: blur(8px);
+            z-index: 2000;
+            overflow-y: auto;
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            max-width: 1000px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            border-radius: 16px;
+            position: relative;
+            box-shadow: 0 20px 60px rgba(201, 169, 97, 0.3);
+            animation: modalSlideUp 0.4s ease-out;
+        }
+
+        @keyframes modalSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 25px;
+            right: 25px;
+            font-size: 32px;
+            cursor: pointer;
+            background: white;
+            border: 1px solid rgba(201, 169, 97, 0.3);
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            color: #2A2522;
+            transition: all 0.3s ease;
+        }
+
+        .modal-close:hover {
+            background: linear-gradient(135deg, #C9A961 0%, #B8941E 100%);
+            color: white;
+            transform: rotate(90deg);
+        }
+
+        .modal-body {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            padding: 50px;
+        }
+
+        .modal-image {
+            width: 100%;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(201, 169, 97, 0.2);
+        }
+
+        .modal-details h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 38px;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #C9A961 0%, #8B7355 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 600;
+            letter-spacing: 2px;
+            font-style: italic;
+        }
+
+        .modal-details p {
+            color: #4A4340;
+            line-height: 1.9;
+            margin-bottom: 25px;
+            font-size: 15px;
+        }
+
+        .specs {
+            background: linear-gradient(135deg, #FAF7F0 0%, #F5F0E8 100%);
+            padding: 25px;
+            border-radius: 8px;
+            margin: 25px 0;
+            border-left: 3px solid #C9A961;
+        }
+
+        .specs h3 {
+            margin-bottom: 20px;
+            color: #2A2522;
+            font-family: 'Playfair Display', serif;
+            font-size: 20px;
+            letter-spacing: 1px;
+        }
+
+        .spec-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(201, 169, 97, 0.2);
+            font-size: 14px;
+        }
+
+        .spec-item:last-child {
+            border-bottom: none;
+        }
+
+        .spec-item strong {
+            color: #2A2522;
+            font-weight: 600;
+        }
+
+        .modal-price {
+            font-family: 'Playfair Display', serif;
+            font-size: 42px;
+            background: linear-gradient(135deg, #C9A961 0%, #B8941E 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 700;
+            margin: 25px 0;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn-primary {
+            flex: 1;
+            background: linear-gradient(135deg, #C9A961 0%, #B8941E 100%);
+            color: white;
+            padding: 16px;
+            border: none;
+            cursor: pointer;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 600;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(201, 169, 97, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(201, 169, 97, 0.4);
+        }
+
+        .btn-secondary {
+            flex: 1;
+            background: linear-gradient(135deg, #2A2522 0%, #4A4340 100%);
+            color: white;
+            padding: 16px;
+            border: none;
+            cursor: pointer;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 600;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-secondary:hover {
+            background: linear-gradient(135deg, #4A4340 0%, #2A2522 100%);
+            transform: translateY(-2px);
+        }
+
+        /* Cart Sidebar */
+        .cart-sidebar {
+            position: fixed;
+            right: -450px;
+            top: 0;
+            width: 450px;
+            height: 100vh;
+            background: white;
+            box-shadow: -10px 0 40px rgba(42, 37, 34, 0.3);
+            z-index: 3000;
+            transition: right 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .cart-sidebar.active {
+            right: 0;
+        }
+
+        .cart-header {
+            background: linear-gradient(135deg, #2A2522 0%, #4A4340 100%);
+            color: white;
+            padding: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 3px solid #C9A961;
+        }
+
+        .cart-header h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 28px;
+            letter-spacing: 2px;
+            font-style: italic;
+        }
+
+        .cart-close {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 32px;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .cart-close:hover {
+            transform: scale(1.2) rotate(90deg);
+        }
+
+        .cart-items {
+            flex: 1;
+            overflow-y: auto;
+            padding: 25px;
+            background: linear-gradient(180deg, #FAF7F0 0%, #FFFFFF 100%);
+        }
+
+        .cart-item {
+            display: flex;
+            gap: 15px;
+            padding: 20px;
+            border-bottom: 1px solid rgba(201, 169, 97, 0.2);
+            background: white;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 10px rgba(201, 169, 97, 0.1);
+        }
+
+        .cart-item-image {
+            width: 90px;
+            height: 90px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+
+        .cart-item-info {
+            flex: 1;
+        }
+
+        .cart-item-name {
+            font-family: 'Playfair Display', serif;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #2A2522;
+            font-size: 16px;
+        }
+
+        .cart-item-price {
+            background: linear-gradient(135deg, #C9A961 0%, #B8941E 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 700;
+            font-size: 18px;
+        }
+
+        .cart-item-qty {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            margin-top: 12px;
+        }
+
+        .qty-btn {
+            background: linear-gradient(135deg, #F5F0E8 0%, #E8DCC4 100%);
+            border: 1px solid rgba(201, 169, 97, 0.3);
+            width: 32px;
+            height: 32px;
+            cursor: pointer;
+            border-radius: 6px;
+            font-weight: 600;
+            color: #2A2522;
+            transition: all 0.3s ease;
+        }
+
+        .qty-btn:hover {
+            background: linear-gradient(135deg, #C9A961 0%, #B8941E 100%);
+            color: white;
+        }
+
+        .remove-btn {
+            background: none;
+            border: none;
+            color: #E63946;
+            cursor: pointer;
+            font-size: 24px;
+            transition: transform 0.3s ease;
+        }
+
+        .remove-btn:hover {
+            transform: scale(1.3);
+        }
+
+        .cart-footer {
+            padding: 30px;
+            border-top: 2px solid rgba(201, 169, 97, 0.2);
+            background: white;
+        }
+
+        .cart-total {
+            display: flex;
+            justify-content: space-between;
+            font-family: 'Playfair Display', serif;
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 25px;
+            color: #2A2522;
+        }
+
+        .cart-total span:last-child {
+            background: linear-gradient(135deg, #C9A961 0%, #B8941E 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .btn-checkout {
+            width: 100%;
+            background: linear-gradient(135deg, #2A2522 0%, #4A4340 100%);
+            color: white;
+            padding: 18px;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 600;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-checkout:hover {
+            background: linear-gradient(135deg, #C9A961 0%, #B8941E 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(201, 169, 97, 0.4);
+        }
+
+        .empty-cart {
+            text-align: center;
+            padding: 80px 20px;
+            color: #999;
+        }
+
+        .empty-cart p:first-child {
+            font-size: 64px;
+            margin-bottom: 20px;
+            opacity: 0.3;
+        }
+
+        /* Checkout Form */
+        .checkout-form {
+            padding: 50px;
+        }
+
+        .checkout-form h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 42px;
+            text-align: center;
+            margin-bottom: 40px;
+            background: linear-gradient(135deg, #C9A961 0%, #8B7355 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-style: italic;
+            letter-spacing: 3px;
+        }
+
+        .form-section {
+            margin-bottom: 35px;
+        }
+
+        .form-section h3 {
+            margin-bottom: 20px;
+            color: #2A2522;
+            font-family: 'Playfair Display', serif;
+            font-size: 22px;
+            letter-spacing: 1px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #2A2522;
+            font-weight: 600;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid rgba(201, 169, 97, 0.3);
+            border-radius: 8px;
+            font-size: 14px;
+            background: #FAF7F0;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #C9A961;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(201, 169, 97, 0.1);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+
+        .order-summary {
+            background: linear-gradient(135deg, #FAF7F0 0%, #F5F0E8 100%);
+            padding: 30px;
+            border-radius: 12px;
+            margin-bottom: 35px;
+            border-left: 4px solid #C9A961;
+            box-shadow: 0 4px 15px rgba(201, 169, 97, 0.1);
+        }
+
+        .order-summary h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 24px;
+            margin-bottom: 20px;
+            color: #2A2522;
+            letter-spacing: 1px;
+        }
+
+        .order-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(201, 169, 97, 0.2);
+            font-size: 14px;
+        }
+
+        .order-item:last-child {
+            border-bottom: none;
+        }
+
+        .order-item strong {
+            background: linear-gradient(135deg, #C9A961 0%, #B8941E 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 700;
+        }
+
+        .order-total {
+            display: flex;
+            justify-content: space-between;
+            padding-top: 20px;
+            margin-top: 20px;
+            border-top: 2px solid #C9A961;
+            font-family: 'Playfair Display', serif;
+            font-size: 26px;
+            font-weight: 700;
+        }
+
+        .order-total span:last-child {
+            background: linear-gradient(135deg, #C9A961 0%, #B8941E 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .notification {
+            position: fixed;
+            top: 100px;
+            right: 30px;
+            background: linear-gradient(135deg, #4CAF50 0%, #45A049 100%);
+            color: white;
+            padding: 18px 30px;
+            border-radius: 10px;
+            box-shadow: 0 6px 25px rgba(76, 175, 80, 0.4);
+            z-index: 5000;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            border-left: 4px solid #2E7D32;
+        }
+
+        .notification.show {
+            opacity: 1;
+            animation: slideIn 0.4s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 48px;
+                letter-spacing: 4px;
+            }
+
+            .section-title {
+                font-size: 36px;
+            }
+
+            .products-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .modal-body {
+                grid-template-columns: 1fr;
+                padding: 30px;
+            }
+
+            .cart-sidebar {
+                width: 100%;
+                right: -100%;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .nav-container {
+                padding: 0 20px;
+            }
+
+            .nav-links {
+                gap: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav>
+        <div class="nav-container">
+            <div class="logo">JOYAS</div>
+            <ul class="nav-links">
+                <li><a href="#accueil">Accueil</a></li>
+                <li><a href="#collections">Collections</a></li>
+                <li><a href="#about">À Propos</a></li>
+                <li><a href="#contact">Contact</a></li>
+                <li>
+                    <button class="cart-btn" onclick="openCart()">
+                        🛒 Panier
+                        <span class="cart-count" id="cartCount">0</span>
+                    </button>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <section class="hero" id="accueil">
+        <h1>JOYAS</h1>
+        <p>Bijouterie de Luxe - L'élégance à votre portée</p>
+        <a href="#collections" style="display: inline-block; margin-top: 30px; padding: 15px 40px; background: linear-gradient(135deg, #C9A961 0%, #B8941E 100%); color: white; text-decoration: none; border-radius: 8px; text-transform: uppercase; letter-spacing: 2px; font-size: 13px; font-weight: 600; box-shadow: 0 4px 15px rgba(201, 169, 97, 0.3); transition: all 0.3s ease;">Découvrir nos Collections</a>
+    </section>
+
+    <!-- Collections Gallery -->
+    <section style="max-width: 1400px; margin: 80px auto; padding: 0 40px;">
+        <h2 style="font-family: 'Playfair Display', serif; font-size: 48px; text-align: center; margin-bottom: 20px; background: linear-gradient(135deg, #C9A961 0%, #8B7355 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; font-weight: 400; letter-spacing: 4px; font-style: italic;">Nos Collections</h2>
+        <p style="text-align: center; color: #666; margin-bottom: 60px; font-size: 16px;">Découvrez notre sélection de bijoux d'exception</p>
+        
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; margin-bottom: 50px;">
+            <div style="position: relative; height: 400px; border-radius: 12px; overflow: hidden; cursor: pointer; box-shadow: 0 8px 30px rgba(201, 169, 97, 0.15); transition: all 0.4s ease;" onclick="document.getElementById('collections').scrollIntoView({behavior: 'smooth'})">
+                <img src="https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=600&h=600&fit=crop" style="width: 100%; height: 100%; object-fit: cover;">
+                <div style="position: absolute; bottom: 0; left: 0; right: 0; background: linear-gradient(180deg, transparent 0%, rgba(42, 37, 34, 0.95) 100%); padding: 40px 30px; color: white;">
+                    <h3 style="font-family: 'Playfair Display', serif; font-size: 28px; margin-bottom: 10px; font-style: italic;">Collection Diamants</h3>
+                    <p style="font-size: 14px; opacity: 0.9;">L'éclat éternel</p>
+                </div>
+            </div>
+            
+            <div style="position: relative; height: 400px; border-radius: 12px; overflow: hidden; cursor: pointer; box-shadow: 0 8px 30px rgba(201, 169, 97, 0.15); transition: all 0.4s ease;" onclick="document.getElementById('collections').scrollIntoView({behavior: 'smooth'})">
+                <img src="https://images.unsplash.com/photo-1611591437281-460bfbe1220a?w=600&h=600&fit=crop" style="width: 100%; height: 100%; object-fit: cover;">
+                <div style="position: absolute; bottom: 0; left: 0; right: 0; background: linear-gradient(180deg, transparent 0%, rgba(42, 37, 34, 0.95) 100%); padding: 40px 30px; color: white;">
+                    <h3 style="font-family: 'Playfair Display', serif; font-size: 28px; margin-bottom: 10px; font-style: italic;">Collection Or</h3>
+                    <p style="font-size: 14px; opacity: 0.9;">Raffinement précieux</p>
+                </div>
+            </div>
+            
+            <div style="position: relative; height: 400px; border-radius: 12px; overflow: hidden; cursor: pointer; box-shadow: 0 8px 30px rgba(201, 169, 97, 0.15); transition: all 0.4s ease;" onclick="document.getElementById('collections').scrollIntoView({behavior: 'smooth'})">
+                <img src="https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=600&h=600&fit=crop" style="width: 100%; height: 100%; object-fit: cover;">
+                <div style="position: absolute; bottom: 0; left: 0; right: 0; background: linear-gradient(180deg, transparent 0%, rgba(42, 37, 34, 0.95) 100%); padding: 40px 30px; color: white;">
+                    <h3 style="font-family: 'Playfair Display', serif; font-size: 28px; margin-bottom: 10px; font-style: italic;">Collection Perles</h3>
+                    <p style="font-size: 14px; opacity: 0.9;">Élégance naturelle</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Us Section -->
+    <section id="about" style="background: white; padding: 100px 40px;">
+        <div style="max-width: 1200px; margin: 0 auto;">
+            <h2 style="font-family: 'Playfair Display', serif; font-size: 48px; text-align: center; margin-bottom: 20px; background: linear-gradient(135deg, #C9A961 0%, #8B7355 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; font-weight: 400; letter-spacing: 4px; font-style: italic;">À Propos de Nous</h2>
+            <div style="width: 80px; height: 2px; background: linear-gradient(90deg, transparent, #C9A961, transparent); margin: 30px auto 50px;"></div>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center;">
+                <div>
+                    <img src="https://images.unsplash.com/photo-1603561591411-07134e71a2a9?w=800&h=600&fit=crop" style="width: 100%; border-radius: 12px; box-shadow: 0 10px 40px rgba(201, 169, 97, 0.2);">
+                </div>
+                <div>
+                    <h3 style="font-family: 'Playfair Display', serif; font-size: 32px; color: #2A2522; margin-bottom: 25px; font-style: italic;">Notre Histoire</h3>
+                    <p style="color: #4A4340; line-height: 1.9; margin-bottom: 20px; font-size: 15px;">
+                        Depuis plus de 20 ans, <strong style="color: #C9A961;">JOYAS</strong> incarne l'excellence dans l'art de la joaillerie. Notre maison est née d'une passion pour la beauté et d'un engagement envers le savoir-faire artisanal.
+                    </p>
+                    <p style="color: #4A4340; line-height: 1.9; margin-bottom: 20px; font-size: 15px;">
+                        Chaque bijou que nous créons est une œuvre d'art unique, conçue pour capturer les moments précieux de votre vie. Nous sélectionnons méticuleusement les pierres les plus rares et travaillons avec les meilleurs artisans pour donner vie à vos rêves.
+                    </p>
+                    <p style="color: #4A4340; line-height: 1.9; font-size: 15px;">
+                        Notre mission est simple : créer des bijoux intemporels qui se transmettent de génération en génération, portant avec eux des histoires d'amour, de joie et d'élégance.
+                    </p>
+                </div>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; margin-top: 80px;">
+                <div style="text-align: center; padding: 40px 30px; background: linear-gradient(135deg, #FAF7F0 0%, #F5F0E8 100%); border-radius: 12px; border-top: 3px solid #C9A961;">
+                    <div style="font-size: 48px; margin-bottom: 20px;">💎</div>
+                    <h4 style="font-family: 'Playfair Display', serif; font-size: 24px; color: #2A2522; margin-bottom: 15px;">Qualité Premium</h4>
+                    <p style="color: #666; font-size: 14px; line-height: 1.8;">Pierres précieuses certifiées et métaux nobles</p>
+                </div>
+                <div style="text-align: center; padding: 40px 30px; background: linear-gradient(135deg, #FAF7F0 0%, #F5F0E8 100%); border-radius: 12px; border-top: 3px solid #C9A961;">
+                    <div style="font-size: 48px; margin-bottom: 20px;">✨</div>
+                    <h4 style="font-family: 'Playfair Display', serif; font-size: 24px; color: #2A2522; margin-bottom: 15px;">Artisanat d'Art</h4>
+                    <p style="color: #666; font-size: 14px; line-height: 1.8;">Chaque pièce est fabriquée à la main</p>
+                </div>
+                <div style="text-align: center; padding: 40px 30px; background: linear-gradient(135deg, #FAF7F0 0%, #F5F0E8 100%); border-radius: 12px; border-top: 3px solid #C9A961;">
+                    <div style="font-size: 48px; margin-bottom: 20px;">🏆</div>
+                    <h4 style="font-family: 'Playfair Display', serif; font-size: 24px; color: #2A2522; margin-bottom: 15px;">Excellence</h4>
+                    <p style="color: #666; font-size: 14px; line-height: 1.8;">20 ans d'expertise et de passion</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Products (Collections Details) -->
+    <section class="products-section" id="collections">
+        <h2 class="section-title">Nos Bijoux</h2>
+        <p style="text-align: center; color: #666; margin-bottom: 60px; font-size: 16px;">Découvrez tous les détails de nos créations exceptionnelles</p>
+        <div class="products-grid" id="productsGrid"></div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" style="background: linear-gradient(165deg, #FFF8E7 0%, #F4E4C1 50%, #E8DCC4 100%); padding: 100px 40px;">
+        <div style="max-width: 1200px; margin: 0 auto;">
+            <h2 style="font-family: 'Playfair Display', serif; font-size: 48px; text-align: center; margin-bottom: 20px; background: linear-gradient(135deg, #C9A961 0%, #8B7355 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; font-weight: 400; letter-spacing: 4px; font-style: italic;">Contactez-Nous</h2>
+            <div style="width: 80px; height: 2px; background: linear-gradient(90deg, transparent, #C9A961, transparent); margin: 30px auto 50px;"></div>
+            <p style="text-align: center; color: #666; margin-bottom: 60px; font-size: 16px;">Notre équipe est à votre disposition pour répondre à toutes vos questions</p>
+            
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; margin-bottom: 60px;">
+                <div style="text-align: center; background: white; padding: 40px 30px; border-radius: 12px; box-shadow: 0 8px 30px rgba(201, 169, 97, 0.15); transition: all 0.3s ease;">
+                    <div style="width: 70px; height: 70px; background: linear-gradient(135deg, #C9A961 0%, #B8941E 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 25px; font-size: 32px;">📍</div>
+                    <h3 style="font-family: 'Playfair Display', serif; font-size: 24px; color: #2A2522; margin-bottom: 15px; font-style: italic;">Adresse</h3>
+                    <p style="color: #666; font-size: 15px; line-height: 1.8;">12 Avenue des Champs-Élysées<br>75008 Paris, France</p>
+                </div>
+                
+                <div style="text-align: center; background: white; padding: 40px 30px; border-radius: 12px; box-shadow: 0 8px 30px rgba(201, 169, 97, 0.15); transition: all 0.3s ease;">
+                    <div style="width: 70px; height: 70px; background: linear-gradient(135deg, #C9A961 0%, #B8941E 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 25px; font-size: 32px;">📞</div>
+                    <h3 style="font-family: 'Playfair Display', serif; font-size: 24px; color: #2A2522; margin-bottom: 15px; font-style: italic;">Téléphone</h3>
+                    <p style="color: #666; font-size: 15px; line-height: 1.8;">+33 1 42 86 82 00<br>Lun - Sam: 10h - 19h</p>
+                </div>
+                
+                <div style="text-align: center; background: white; padding: 40px 30px; border-radius: 12px; box-shadow: 0 8px 30px rgba(201, 169, 97, 0.15); transition: all 0.3s ease;">
+                    <div style="width: 70px; height: 70px; background: linear-gradient(135deg, #C9A961 0%, #B8941E 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 25px; font-size: 32px;">✉️</div>
+                    <h3 style="font-family: 'Playfair Display', serif; font-size: 24px; color: #2A2522; margin-bottom: 15px; font-style: italic;">Email</h3>
+                    <p style="color: #666; font-size: 15px; line-height: 1.8;">contact@joyas.fr<br>Réponse sous 24h</p>
+                </div>
+            </div>
+            
+            <div style="text-align: center; background: white; padding: 50px; border-radius: 12px; box-shadow: 0 8px 30px rgba(201, 169, 97, 0.15);">
+                <h3 style="font-family: 'Playfair Display', serif; font-size: 28px; color: #2A2522; margin-bottom: 30px; font-style: italic;">Horaires d'Ouverture</h3>
+                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; max-width: 600px; margin: 0 auto;">
+                    <div style="padding: 15px; background: linear-gradient(135deg, #FAF7F0 0%, #F5F0E8 100%); border-radius: 8px;">
+                        <strong style="color: #2A2522;">Lundi - Vendredi</strong><br>
+                        <span style="color: #666;">10:00 - 19:00</span>
+                    </div>
+                    <div style="padding: 15px; background: linear-gradient(135deg, #FAF7F0 0%, #F5F0E8 100%); border-radius: 8px;">
+                        <strong style="color: #2A2522;">Samedi</strong><br>
+                        <span style="color: #666;">10:00 - 18:00</span>
+                    </div>
+                    <div style="padding: 15px; background: linear-gradient(135deg, #FAF7F0 0%, #F5F0E8 100%); border-radius: 8px;">
+                        <strong style="color: #2A2522;">Dimanche</strong><br>
+                        <span style="color: #666;">Fermé</span>
+                    </div>
+                    <div style="padding: 15px; background: linear-gradient(135deg, #FAF7F0 0%, #F5F0E8 100%); border-radius: 8px;">
+                        <strong style="color: #2A2522;">Jours Fériés</strong><br>
+                        <span style="color: #666;">Fermé</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer style="background: linear-gradient(135deg, #2A2522 0%, #4A4340 100%); color: white; padding: 50px 40px; text-align: center;">
+        <div style="max-width: 1200px; margin: 0 auto;">
+            <div style="font-family: 'Playfair Display', serif; font-size: 36px; background: linear-gradient(135deg, #C9A961 0%, #E8D7B0 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-bottom: 20px; letter-spacing: 4px; font-style: italic;">JOYAS</div>
+            <p style="color: #E8DCC4; margin-bottom: 30px; font-size: 14px; letter-spacing: 2px;">Bijouterie de Luxe depuis 2004</p>
+            <div style="width: 60px; height: 1px; background: #C9A961; margin: 0 auto 30px;"></div>
+            <p style="color: #B8A490; font-size: 13px;">&copy; 2024 JOYAS. Tous droits réservés. | Fait avec passion à Paris</p>
+        </div>
+    </footer>
+
+    <!-- Product Details Modal -->
+    <div class="modal" id="productModal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeProductModal()">&times;</button>
+            <div class="modal-body" id="modalBody"></div>
+        </div>
+    </div>
+
+    <!-- Cart Sidebar -->
+    <div class="cart-sidebar" id="cartSidebar">
+        <div class="cart-header">
+            <h2>Mon Panier</h2>
+            <button class="cart-close" onclick="closeCart()">&times;</button>
+        </div>
+        <div class="cart-items" id="cartItems">
+            <div class="empty-cart">
+                <p>🛒</p>
+                <p>Votre panier est vide</p>
+            </div>
+        </div>
+        <div class="cart-footer" id="cartFooter" style="display: none;">
+            <div class="cart-total">
+                <span>TOTAL:</span>
+                <span id="cartTotal">0 €</span>
+            </div>
+            <button class="btn-checkout" onclick="showCheckout()">Commander</button>
+        </div>
+    </div>
+
+    <!-- Checkout Modal -->
+    <div class="modal" id="checkoutModal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeCheckout()">&times;</button>
+            <div class="checkout-form" id="checkoutForm"></div>
+        </div>
+    </div>
+
+    <!-- Notification -->
+    <div class="notification" id="notification"></div>
+
+    <script>
+        // Firebase Config
+        const firebaseConfig = {
+            apiKey: "AIzaSyDzWK5yTIpwCOaonIst4sueKqyuSrmB2MM",
+            authDomain: "joyas-50c81.firebaseapp.com",
+            databaseURL: "https://joyas-50c81-default-rtdb.europe-west1.firebasedatabase.app/",
+            projectId: "joyas-50c81",
+            storageBucket: "joyas-50c81.firebasestorage.app",
+            messagingSenderId: "432253803066",
+            appId: "1:432253803066:web:5ea04d83002a17121e7303"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+
+        // EmailJS Init
+        emailjs.init("sapTCyNH3fDQ1b4Wa");
+
+        // Products Data
+        const products = [
+            {
+                id: 1,
+                name: "Bague Éternité",
+                price: 2450,
+                description: "Une bague éternelle en or blanc 18 carats, délicatement sertie de diamants brillants qui capturent la lumière avec une élégance intemporelle.",
+                image: "https://images.unsplash.com/photo-1605100804763-247f67b3557e?w=800&h=800&fit=crop",
+                material: "Or blanc 18 carats",
+                stones: "Diamants 0.75 ct",
+                weight: "0.75 ct",
+                certification: "GIA"
+            },
+            {
+                id: 2,
+                name: "Collier Céleste",
+                price: 3200,
+                description: "Un collier sublime composé de perles naturelles d'eau douce, rehaussé d'un fermoir en or jaune travaillé à la main.",
+                image: "https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=800&h=800&fit=crop",
+                material: "Or jaune 18 carats",
+                stones: "Perles 8-9mm",
+                weight: "12g",
+                certification: "Certificat authenticité"
+            },
+            {
+                id: 3,
+                name: "Boucles Luna",
+                price: 1850,
+                description: "Des boucles d'oreilles sophistiquées alliant saphirs bleus et diamants scintillants, montées sur platine.",
+                image: "https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?w=800&h=800&fit=crop",
+                material: "Platine 950",
+                stones: "Saphirs 1.2 ct + Diamants 0.4 ct",
+                weight: "1.6 ct",
+                certification: "IGI"
+            },
+            {
+                id: 4,
+                name: "Bracelet Aurore",
+                price: 2900,
+                description: "Un bracelet enchanteur en or rose, orné de pierres précieuses multicolores.",
+                image: "https://images.unsplash.com/photo-1611591437281-460bfbe1220a?w=800&h=800&fit=crop",
+                material: "Or rose 18 carats",
+                stones: "Pierres mixtes 2.5 ct",
+                weight: "2.5 ct",
+                certification: "HRD"
+            },
+            {
+                id: 5,
+                name: "Pendentif Solaire",
+                price: 4500,
+                description: "Un pendentif majestueux présentant un diamant solitaire taille émeraude.",
+                image: "https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=800&h=800&fit=crop",
+                material: "Or blanc 18 carats",
+                stones: "Diamant émeraude 1.5 ct",
+                weight: "1.5 ct",
+                certification: "GIA"
+            },
+            {
+                id: 6,
+                name: "Parure Royale",
+                price: 8900,
+                description: "Un ensemble complet comprenant collier, boucles d'oreilles et bracelet en or et rubis birmans.",
+                image: "https://images.unsplash.com/photo-1602173574767-37ac01994b2a?w=800&h=800&fit=crop",
+                material: "Or jaune 18 carats",
+                stones: "Rubis 5 ct + Diamants 2 ct",
+                weight: "7 ct",
+                certification: "Gubelin"
+            }
+        ];
+
+        let cart = [];
+
+        // Initialize Products
+        function initProducts() {
+            const grid = document.getElementById('productsGrid');
+            grid.innerHTML = products.map(product => `
+                <div class="product-card" onclick="showProductDetails(${product.id})">
+                    <img src="${product.image}" alt="${product.name}" class="product-image">
+                    <div class="product-info">
+                        <h3 class="product-name">${product.name}</h3>
+                        <p class="product-description">${product.description.substring(0, 80)}...</p>
+                        <div class="product-footer">
+                            <span class="product-price">${product.price.toLocaleString()} €</span>
+                            <button class="btn-add" onclick="event.stopPropagation(); addToCart(${product.id})">Ajouter</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Show Product Details
+        function showProductDetails(id) {
+            const product = products.find(p => p.id === id);
+            const modal = document.getElementById('productModal');
+            const modalBody = document.getElementById('modalBody');
+            
+            modalBody.innerHTML = `
+                <div>
+                    <img src="${product.image}" alt="${product.name}" class="modal-image">
+                </div>
+                <div class="modal-details">
+                    <h2>${product.name}</h2>
+                    <p>${product.description}</p>
+                    
+                    <div class="specs">
+                        <h3>Caractéristiques</h3>
+                        <div class="spec-item">
+                            <span>Matériau:</span>
+                            <strong>${product.material}</strong>
+                        </div>
+                        <div class="spec-item">
+                            <span>Pierres:</span>
+                            <strong>${product.stones}</strong>
+                        </div>
+                        <div class="spec-item">
+                            <span>Poids:</span>
+                            <strong>${product.weight}</strong>
+                        </div>
+                        <div class="spec-item">
+                            <span>Certification:</span>
+                            <strong>${product.certification}</strong>
+                        </div>
+                    </div>
+                    
+                    <div class="modal-price">${product.price.toLocaleString()} €</div>
+                    
+                    <div class="modal-buttons">
+                        <button class="btn-primary" onclick="addToCart(${product.id}); closeProductModal();">Ajouter au Panier</button>
+                        <button class="btn-secondary" onclick="addToCart(${product.id}); closeProductModal(); openCart();">Acheter Maintenant</button>
+                    </div>
+                </div>
+            `;
+            
+            modal.classList.add('active');
+        }
+
+        function closeProductModal() {
+            document.getElementById('productModal').classList.remove('active');
+        }
+
+        // Cart Functions
+        function addToCart(id) {
+            const product = products.find(p => p.id === id);
+            const existingItem = cart.find(item => item.id === id);
+            
+            if (existingItem) {
+                existingItem.quantity++;
+            } else {
+                cart.push({ ...product, quantity: 1 });
+            }
+            
+            updateCart();
+            showNotification(`${product.name} ajouté au panier!`);
+        }
+
+        function updateCart() {
+            const cartItems = document.getElementById('cartItems');
+            const cartCount = document.getElementById('cartCount');
+            const cartTotal = document.getElementById('cartTotal');
+            const cartFooter = document.getElementById('cartFooter');
+            
+            if (cart.length === 0) {
+                cartItems.innerHTML = '<div class="empty-cart"><p>🛒</p><p>Votre panier est vide</p></div>';
+                cartFooter.style.display = 'none';
+                cartCount.textContent = '0';
+                return;
+            }
+            
+            const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+            
+            cartItems.innerHTML = cart.map(item => `
+                <div class="cart-item">
+                    <img src="${item.image}" alt="${item.name}" class="cart-item-image">
+                    <div class="cart-item-info">
+                        <div class="cart-item-name">${item.name}</div>
+                        <div class="cart-item-price">${item.price.toLocaleString()} €</div>
+                        <div class="cart-item-qty">
+                            <button class="qty-btn" onclick="updateQuantity(${item.id}, -1)">-</button>
+                            <span>${item.quantity}</span>
+                            <button class="qty-btn" onclick="updateQuantity(${item.id}, 1)">+</button>
+                        </div>
+                    </div>
+                    <button class="remove-btn" onclick="removeFromCart(${item.id})">×</button>
+                </div>
+            `).join('');
+            
+            cartCount.textContent = totalItems;
+            cartTotal.textContent = total.toLocaleString() + ' €';
+            cartFooter.style.display = 'block';
+        }
+
+        function updateQuantity(id, change) {
+            const item = cart.find(i => i.id === id);
+            if (!item) return;
+            
+            item.quantity += change;
+            if (item.quantity <= 0) {
+                removeFromCart(id);
+            } else {
+                updateCart();
+            }
+        }
+
+        function removeFromCart(id) {
+            cart = cart.filter(item => item.id !== id);
+            updateCart();
+        }
+
+        function openCart() {
+            document.getElementById('cartSidebar').classList.add('active');
+        }
+
+        function closeCart() {
+            document.getElementById('cartSidebar').classList.remove('active');
+        }
+
+        // Checkout
+        function showCheckout() {
+            if (cart.length === 0) {
+                alert('Votre panier est vide!');
+                return;
+            }
+            
+            const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            const modal = document.getElementById('checkoutModal');
+            const form = document.getElementById('checkoutForm');
+            
+            form.innerHTML = `
+                <h2 style="font-family: 'Playfair Display', serif; font-size: 32px; text-align: center; margin-bottom: 30px;">Finaliser la Commande</h2>
+                
+                <div class="order-summary">
+                    <h3>Récapitulatif</h3>
+                    ${cart.map(item => `
+                        <div class="order-item">
+                            <span>${item.name} ×${item.quantity}</span>
+                            <strong>${(item.price * item.quantity).toLocaleString()} €</strong>
+                        </div>
+                    `).join('')}
+                    <div class="order-total">
+                        <span>TOTAL:</span>
+                        <span style="color: #d4af37;">${total.toLocaleString()} €</span>
+                    </div>
+                </div>
+                
+                <form onsubmit="submitOrder(event)">
+                    <div class="form-section">
+                        <h3>Informations Personnelles</h3>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Nom *</label>
+                                <input type="text" name="nom" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Prénom *</label>
+                                <input type="text" name="prenom" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Email *</label>
+                            <input type="email" name="email" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Téléphone *</label>
+                            <input type="tel" name="telephone" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-section">
+                        <h3>Adresse de Livraison</h3>
+                        <div class="form-group">
+                            <label>Adresse *</label>
+                            <input type="text" name="adresse" required>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Code Postal *</label>
+                                <input type="text" name="codePostal" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Ville *</label>
+                                <input type="text" name="ville" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Pays *</label>
+                            <select name="pays" required>
+                                <option value="France">France</option>
+                                <option value="Belgique">Belgique</option>
+                                <option value="Suisse">Suisse</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn-checkout">Confirmer la Commande</button>
+                </form>
+            `;
+            
+            modal.classList.add('active');
+            closeCart();
+        }
+
+        function closeCheckout() {
+            document.getElementById('checkoutModal').classList.remove('active');
+        }
+
+        // Submit Order
+        async function submitOrder(event) {
+            event.preventDefault();
+            
+            const formData = new FormData(event.target);
+            const orderData = {};
+            formData.forEach((value, key) => {
+                orderData[key] = value;
+            });
+            
+            const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            const orderNumber = 'JOY' + Date.now();
+            
+            const order = {
+                orderNumber,
+                date: new Date().toISOString(),
+                customer: orderData,
+                items: cart,
+                total,
+                status: 'En attente'
+            };
+            
+            try {
+                // Save to Firebase
+                await database.ref('orders/' + orderNumber).set(order);
+                
+                // Send emails
+                const itemsList = cart.map(item => 
+                    `${item.name} ×${item.quantity} - ${(item.price * item.quantity).toLocaleString()} €`
+                ).join('\n');
+                
+                await emailjs.send('sapTCyNH3fDQ1b4Wa', 'template_q1w5gfg', {
+                    email: orderData.email,
+                    customer_name: `${orderData.prenom} ${orderData.nom}`,
+                    order_number: orderNumber,
+                    items_list: itemsList,
+                    total: total.toLocaleString() + ' €',
+                    address: `${orderData.adresse}, ${orderData.codePostal} ${orderData.ville}, ${orderData.pays}`
+                });
+                
+                alert(`✅ Commande Confirmée!\n\nNuméro: ${orderNumber}\n\nVous allez recevoir un email de confirmation.`);
+                
+                cart = [];
+                updateCart();
+                closeCheckout();
+                
+            } catch (error) {
+                console.error('Erreur:', error);
+                alert('Erreur lors de la commande. Veuillez réessayer.');
+            }
+        }
+
+        // Notification
+        function showNotification(message) {
+            const notif = document.getElementById('notification');
+            notif.textContent = message;
+            notif.classList.add('show');
+            setTimeout(() => {
+                notif.classList.remove('show');
+            }, 3000);
+        }
+
+        // Initialize
+        window.addEventListener('DOMContentLoaded', initProducts);
+
+        // Smooth scroll for navigation links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
